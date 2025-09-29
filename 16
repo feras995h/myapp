@@ -1,0 +1,16 @@
+import { getCurrentLanguage, t } from './translations.js';
+import { AdminPanel } from './admin-panel.js';
+
+// Initialize admin panel
+const adminPanel = new AdminPanel();
+
+document.addEventListener('DOMContentLoaded', function() {
+  const adminApp = document.getElementById('admin-app');
+  
+  if (adminApp) {
+    adminPanel.initialize(adminApp);
+  }
+});
+
+// Export admin panel for external use
+window.adminPanel = adminPanel;

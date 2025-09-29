@@ -1,0 +1,409 @@
+// Language translations
+export const translations = {
+  ar: {
+    // Navigation
+    home: 'الرئيسية',
+    about: 'عن الجمعية',
+    projects: 'المشاريع',
+    news: 'الأخبار',
+    contact: 'اتصل بنا',
+    admin: 'لوحة الإدارة',
+    backToSite: 'العودة للموقع',
+    
+    // Hero Section
+    heroTitle: 'جمعية المحيط الأخضر',
+    heroSubtitle: 'للحلول البيئية',
+    heroDescription: 'معاً نحو مستقبل أخضر ومستدام للأجيال القادمة',
+    ourProjects: 'مشاريعنا',
+    discoverMore: 'اكتشف المزيد',
+    
+    // Homepage Sections
+    featuredProjectsTitle: 'مشاريع مميزة',
+    featuredProjectsSub: 'نظرة على أحدث وأهم مشاريعنا التي تساهم في صنع الفارق',
+    latestNewsTitle: 'آخر الأخبار',
+    latestNewsSub: 'تابع آخر مستجداتنا وأنشطتنا في مجال حماية البيئة',
+    ourPartnersTitle: 'شركاؤنا',
+    ourPartnersSub: 'نفخر بالتعاون مع شركاء النجاح الذين يدعمون رؤيتنا',
+    joinUsTitle: 'انضم إلينا في رحلتنا',
+    joinUsSub: 'كن جزءاً من التغيير الإيجابي وساهم في بناء مستقبل أخضر مستدام',
+
+    // About Page
+    aboutTitle: 'عن جمعية المحيط الأخضر',
+    aboutIntro: 'جمعية المحيط للحلول البيئية الخضراء، نؤمن بأن البيئة ليست مجرد محيط نعيش فيه، بل مسؤولية مشتركة من أجل حاضر أفضل ومستقبل مستدام.',
+    visionTitle: 'رؤيتنا',
+    visionText: 'بيئة صحية، مستدامة، ومزدهرة يقودها وعي مجتمعي وسلوك بيئي مسؤول.',
+    missionTitle: 'رسالتنا',
+    missionText: 'تعزيز الحلول البيئية المبتكرة من خلال نشر الوعي، تبني أنماط حياة مستدامة، تنفيذ مشاريع تعليمية وميدانية، وتشجيع المشاركة المجتمعية.',
+    goalsTitle: 'أهدافنا',
+    foundationDateTitle: 'تاريخ التأسيس',
+    goal1Title: 'مكافحة التصحر',
+    goal1Text: 'مكافحة التصحر والتحديات البيئية خاصة في المناطق الجافة.',
+    goal2Title: 'رفع الوعي',
+    goal2Text: 'رفع مستوى الوعي البيئي وترسيخه في الممارسات اليومية.',
+    goal3Title: 'إشراك المجتمع',
+    goal3Text: 'إشراك جميع فئات المجتمع في صنع التغيير الإيجابي نحو الاستدامة.',
+    whoBenefitsTitle: 'من يستفيد؟',
+    whoBenefitsText: 'التوعية البيئية موجهة إلى جميع فئات المجتمع دون استثناء، فكل فرد قادر على أن يكون جزءاً من الحل ويساهم في بناء مستقبل أنظف وأكثر استدامة.',
+    
+    // Projects Page
+    projectsTitle: 'مشاريعنا',
+    projectsDescription: 'نعمل على مجموعة متنوعة من المشاريع البيئية التي تهدف إلى حماية كوكبنا وتعزيز الاستدامة',
+    allProjects: 'جميع المشاريع',
+    completed: 'منجز',
+    'in-progress': 'قيد الإنجاز',
+    planned: 'مخطط له',
+    progress: 'نسبة الإنجاز',
+    noProjectsFound: 'لا توجد مشاريع في هذا التصنيف حالياً.',
+    shareProject: 'مشاركة المشروع',
+    proposeProjectTitle: 'هل لديك فكرة مشروع؟',
+    proposeProjectSub: 'نرحب بأفكاركم ومقترحاتكم لمشاريع بيئية جديدة. تواصلوا معنا لنناقش كيف يمكننا التعاون معاً',
+    
+    // News Page
+    newsTitle: 'أخبارنا',
+    newsDescription: 'آخر الأخبار والمستجدات من جمعية المحيط الأخضر للحلول البيئية',
+    loadMore: 'تحميل المزيد',
+    readMore: 'اقرأ المزيد',
+    allNews: 'جميع الأخبار',
+    initiatives: 'مبادرات',
+    technology: 'تكنولوجيا',
+    events: 'فعاليات',
+    noNewsFound: 'لا توجد أخبار في هذا التصنيف حالياً.',
+    errorLoadingNews: 'حدث خطأ أثناء تحميل الأخبار.',
+
+    // Contact Page
+    contactTitle: 'تواصل معنا',
+    contactDescription: 'نرحب بتواصلكم ومشاركتكم في رحلتنا نحو مستقبل أخضر مستدام',
+    contactInfoTitle: 'معلومات الاتصال',
+    address: 'العنوان',
+    email: 'البريد الإلكتروني',
+    phone: 'الهاتف',
+    workingHours: 'ساعات العمل',
+    workingHoursText: 'الأحد - الخميس: 8:00 ص - 4:00 م',
+    map: 'خريطة الموقع',
+    sendMessageTitle: 'أرسل رسالة',
+    fullName: 'الاسم الكامل *',
+    subject: 'الموضوع *',
+    selectSubject: 'اختر الموضوع',
+    subjectGeneral: 'استفسار عام',
+    subjectPartnership: 'شراكة',
+    subjectVolunteer: 'تطوع',
+    subjectDonation: 'تبرع',
+    subjectProject: 'اقتراح مشروع',
+    subjectComplaint: 'شكوى',
+    subjectOther: 'أخرى',
+    message: 'الرسالة *',
+    subscribeNewsletter: 'أريد الاشتراك في النشرة البريدية',
+    sendMessage: 'إرسال الرسالة',
+    faqTitle: 'الأسئلة الشائعة',
+    faqSub: 'إجابات على أكثر الأسئلة شيوعاً حول عملنا وخدماتنا',
+    faq1Title: 'كيف يمكنني التطوع مع الجمعية؟',
+    faq1Answer: 'يمكنك التطوع معنا عبر ملء نموذج التطوع على موقعنا أو التواصل معنا مباشرة. نرحب بجميع المهارات والخبرات في مختلف مجالات العمل البيئي.',
+    faq2Title: 'هل تقبل الجمعية التبرعات؟',
+    faq2Answer: 'نعم, نقبل التبرعات من الأفراد والمؤسسات لدعم مشاريعنا البيئية. جميع التبرعات تُستخدم بشفافية تامة لتحقيق أهدافنا البيئية.',
+    faq3Title: 'كيف يمكنني اقتراح مشروع بيئي جديد؟',
+    faq3Answer: 'يمكنك إرسال اقتراحك عبر نموذج الاتصال أو البريد الإلكتروني مع تفاصيل المشروع وأهدافه البيئية. فريقنا سيدرس الاقتراح ويتواصل معك.',
+    faq4Title: 'هل تنظم الجمعية فعاليات تطوعية منتظمة؟',
+    faq4Answer: 'نعم، ننظم فعاليات تطوعية شهرية مثل حملات تنظيف، زراعة الأشجار، وورش توعية بيئية. تابع صفحاتنا الاجتماعية للتعرف على المواعيد.',
+
+    // Footer
+    footerDescription: 'نعمل من أجل مستقبل أخضر ومستدام للأجيال القادمة',
+    quickLinks: 'روابط سريعة',
+    followUs: 'تابعنا',
+    copyright: '© 2025 جمعية المحيط الأخضر للحلول البيئية. جميع الحقوق محفوظة.',
+    
+    // Admin Panel
+    adminTitle: 'لوحة الإدارة',
+    dashboard: 'لوحة التحكم',
+    manageProjects: 'إدارة المشاريع',
+    manageNews: 'إدارة الأخبار',
+    manageUsers: 'إدارة المستخدمين',
+    managePartners: 'إدارة الشركاء',
+    manageSiteSettings: 'إعدادات الموقع',
+    logout: 'تسجيل خروج',
+    login: 'تسجيل دخول',
+    username: 'اسم المستخدم',
+    password: 'كلمة المرور',
+    loading: 'جاري التحميل',
+    
+    addProject: 'إضافة مشروع',
+    editProject: 'تعديل المشروع',
+    deleteProject: 'حذف المشروع',
+    projectName: 'اسم المشروع',
+    projectStatus: 'حالة المشروع',
+    projectProgress: 'نسبة الإنجاز',
+
+    addNews: 'إضافة خبر',
+    editNews: 'تعديل الخبر',
+    deleteNews: 'حذف الخبر',
+    newsTitleLabel: 'عنوان الخبر',
+    newsCategory: 'تصنيف الخبر',
+    newsDate: 'تاريخ الخبر',
+
+    addUser: 'إضافة مستخدم',
+    editUser: 'تعديل مستخدم',
+    deleteUser: 'حذف مستخدم',
+    role: 'الصلاحية',
+    passwordPlaceholder: 'اتركه فارغاً لعدم التغيير',
+
+    addPartner: 'إضافة شريك',
+    editPartner: 'تعديل الشريك',
+    deletePartner: 'حذف الشريك',
+    partnerName: 'اسم الشريك',
+    partnerLogo: 'شعار الشريك',
+    partnerWebsite: 'الموقع الإلكتروني',
+
+    siteInfo: 'معلومات الموقع',
+    siteTitleAr: 'عنوان الموقع (عربي)',
+    siteTitleEn: 'عنوان الموقع (إنجليزي)',
+    uploadLogo: 'رفع الشعار',
+    upload: 'رفع',
+    contactInfo: 'معلومات الاتصال',
+    manageSocialLinks: 'روابط التواصل',
+    addLink: 'إضافة رابط',
+
+    save: 'حفظ',
+    cancel: 'إلغاء',
+    edit: 'تعديل',
+    delete: 'حذف',
+    actions: 'إجراءات',
+    confirmDelete: 'هل أنت متأكد من رغبتك في الحذف؟',
+    totalProjects: 'إجمالي المشاريع',
+    completedProjects: 'مشاريع مكتملة',
+    inProgressProjects: 'مشاريع قيد الإنجاز',
+    plannedProjects: 'مشاريع مخطط لها',
+    uploadImages: 'رفع الصور'
+  },
+  en: {
+    // Navigation
+    home: 'Home',
+    about: 'About Us',
+    projects: 'Projects',
+    news: 'News',
+    contact: 'Contact',
+    admin: 'Admin Panel',
+    backToSite: 'Back to Site',
+    
+    // Hero Section
+    heroTitle: 'Green Ocean Association',
+    heroSubtitle: 'for Environmental Solutions',
+    heroDescription: 'Together towards a green and sustainable future for the coming generations',
+    ourProjects: 'Our Projects',
+    discoverMore: 'Discover More',
+
+    // Homepage Sections
+    featuredProjectsTitle: 'Featured Projects',
+    featuredProjectsSub: 'A look at our latest and most impactful projects',
+    latestNewsTitle: 'Latest News',
+    latestNewsSub: 'Follow our latest updates and activities in environmental protection',
+    ourPartnersTitle: 'Our Partners',
+    ourPartnersSub: 'We are proud to collaborate with partners who support our vision',
+    joinUsTitle: 'Join Us on Our Journey',
+    joinUsSub: 'Be part of the positive change and contribute to a sustainable green future',
+    
+    // About Page
+    aboutTitle: 'About Green Ocean Association',
+    aboutIntro: 'At the Green Ocean Association for Green Environmental Solutions, we believe that the environment is not just a space we live in, but a shared responsibility for a better present and a sustainable future.',
+    visionTitle: 'Our Vision',
+    visionText: 'A healthy, sustainable, and prosperous environment led by community awareness and responsible environmental behavior.',
+    missionTitle: 'Our Mission',
+    missionText: 'Promoting innovative environmental solutions by spreading awareness, adopting sustainable lifestyles, implementing educational and field projects, and encouraging community participation.',
+    goalsTitle: 'Our Goals',
+    foundationDateTitle: 'Founded In',
+    goal1Title: 'Combating Desertification',
+    goal1Text: 'Combating desertification and environmental challenges, especially in arid regions.',
+    goal2Title: 'Raising Awareness',
+    goal2Text: 'Raising the level of environmental awareness and embedding it in daily practices.',
+    goal3Title: 'Community Engagement',
+    goal3Text: 'Involving all segments of society in making a positive change towards sustainability.',
+    whoBenefitsTitle: 'Who Benefits?',
+    whoBenefitsText: 'Environmental awareness is directed at all segments of society without exception, as every individual is capable of being part of the solution and contributing to building a cleaner, more sustainable future.',
+
+    // Projects Page
+    projectsTitle: 'Our Projects',
+    projectsDescription: 'We work on a diverse range of environmental projects aimed at protecting our planet and promoting sustainability',
+    allProjects: 'All Projects',
+    completed: 'Completed',
+    'in-progress': 'In Progress',
+    planned: 'Planned',
+    progress: 'Progress',
+    noProjectsFound: 'No projects found in this category at the moment.',
+    shareProject: 'Share Project',
+    proposeProjectTitle: 'Have a project idea?',
+    proposeProjectSub: 'We welcome your ideas and proposals for new environmental projects. Contact us to discuss how we can collaborate.',
+
+    // News Page
+    newsTitle: 'Our News',
+    newsDescription: 'The latest news and updates from the Green Ocean Association for Environmental Solutions',
+    loadMore: 'Load More',
+    readMore: 'Read More',
+    allNews: 'All News',
+    initiatives: 'Initiatives',
+    technology: 'Technology',
+    events: 'Events',
+    noNewsFound: 'No news found in this category at the moment.',
+    errorLoadingNews: 'An error occurred while loading news.',
+    
+    // Contact Page
+    contactTitle: 'Contact Us',
+    contactDescription: 'We welcome your communication and participation in our journey towards a green sustainable future',
+    contactInfoTitle: 'Contact Information',
+    address: 'Address',
+    email: 'Email',
+    phone: 'Phone',
+    workingHours: 'Working Hours',
+    workingHoursText: 'Sunday - Thursday: 8:00 AM - 4:00 PM',
+    map: 'Location Map',
+    sendMessageTitle: 'Send a Message',
+    fullName: 'Full Name *',
+    subject: 'Subject *',
+    selectSubject: 'Select Subject',
+    subjectGeneral: 'General Inquiry',
+    subjectPartnership: 'Partnership',
+    subjectVolunteer: 'Volunteering',
+    subjectDonation: 'Donation',
+    subjectProject: 'Project Proposal',
+    subjectComplaint: 'Complaint',
+    subjectOther: 'Other',
+    message: 'Message *',
+    subscribeNewsletter: 'I want to subscribe to the newsletter',
+    sendMessage: 'Send Message',
+    faqTitle: 'Frequently Asked Questions',
+    faqSub: 'Answers to the most common questions about our work and services',
+    faq1Title: 'How can I volunteer with the association?',
+    faq1Answer: 'You can volunteer with us by filling out the volunteer form on our website or by contacting us directly. We welcome all skills and experiences in various environmental fields.',
+    faq2Title: 'Does the association accept donations?',
+    faq2Answer: 'Yes, we accept donations from individuals and institutions to support our environmental projects. All donations are used with full transparency to achieve our environmental goals.',
+    faq3Title: 'How can I propose a new environmental project?',
+    faq3Answer: 'You can send your proposal via the contact form or email with details of the project and its environmental objectives. Our team will review the proposal and contact you.',
+    faq4Title: 'Does the association organize regular volunteer events?',
+    faq4Answer: 'Yes, we organize monthly volunteer events such as clean-up campaigns, tree planting, and environmental awareness workshops. Follow our social media pages for dates.',
+
+    // Footer
+    footerDescription: 'Working for a green and sustainable future for the coming generations',
+    quickLinks: 'Quick Links',
+    followUs: 'Follow Us',
+    copyright: '© 2025 Green Ocean Association for Environmental Solutions. All rights reserved.',
+    
+    // Admin Panel
+    adminTitle: 'Admin Panel',
+    dashboard: 'Dashboard',
+    manageProjects: 'Manage Projects',
+    manageNews: 'Manage News',
+    manageUsers: 'Manage Users',
+    managePartners: 'Manage Partners',
+    manageSiteSettings: 'Site Settings',
+    logout: 'Logout',
+    login: 'Login',
+    username: 'Username',
+    password: 'Password',
+    loading: 'Loading',
+
+    addProject: 'Add Project',
+    editProject: 'Edit Project',
+    deleteProject: 'Delete Project',
+    projectName: 'Project Name',
+    projectStatus: 'Project Status',
+    projectProgress: 'Progress',
+
+    addNews: 'Add News',
+    editNews: 'Edit News',
+    deleteNews: 'Delete News',
+    newsTitleLabel: 'News Title',
+    newsCategory: 'News Category',
+    newsDate: 'News Date',
+
+    addUser: 'Add User',
+    editUser: 'Edit User',
+    deleteUser: 'Delete User',
+    role: 'Role',
+    passwordPlaceholder: 'Leave blank to keep unchanged',
+    
+    addPartner: 'Add Partner',
+    editPartner: 'Edit Partner',
+    deletePartner: 'Delete Partner',
+    partnerName: 'Partner Name',
+    partnerLogo: 'Partner Logo',
+    partnerWebsite: 'Website URL',
+
+    siteInfo: 'Site Info',
+    siteTitleAr: 'Site Title (Arabic)',
+    siteTitleEn: 'Site Title (English)',
+    uploadLogo: 'Upload Logo',
+    upload: 'Upload',
+    contactInfo: 'Contact Info',
+    manageSocialLinks: 'Social Links',
+    addLink: 'Add Link',
+
+    save: 'Save',
+    cancel: 'Cancel',
+    edit: 'Edit',
+    delete: 'Delete',
+    actions: 'Actions',
+    confirmDelete: 'Are you sure you want to delete?',
+    totalProjects: 'Total Projects',
+    completedProjects: 'Completed Projects',
+    inProgressProjects: 'In Progress Projects',
+    plannedProjects: 'Planned Projects',
+    uploadImages: 'Upload Images'
+  }
+};
+
+export let currentLanguage = 'ar';
+
+export function setLanguage(lang) {
+  currentLanguage = lang;
+  localStorage.setItem('preferred-language', lang);
+  updatePageContent();
+  updateDirection();
+  updateLanguageToggleButtons();
+  
+  const event = new CustomEvent('languageChanged', { detail: { language: lang } });
+  document.dispatchEvent(event);
+}
+
+export function getCurrentLanguage() {
+  return currentLanguage;
+}
+
+export function t(key) {
+  return translations[currentLanguage][key] || key;
+}
+
+export function initializeLanguage() {
+  const savedLanguage = localStorage.getItem('preferred-language') || 'ar';
+  setLanguage(savedLanguage);
+}
+
+function updatePageContent() {
+  document.querySelectorAll('[data-translate]').forEach(element => {
+    const key = element.getAttribute('data-translate');
+    if (t(key)) {
+      element.innerHTML = t(key);
+    }
+  });
+
+  // Update dynamic elements like placeholders
+  // Example: document.getElementById('search-input').placeholder = t('searchPlaceholder');
+}
+
+function updateDirection() {
+  const html = document.documentElement;
+  if (currentLanguage === 'ar') {
+    html.setAttribute('lang', 'ar');
+    html.setAttribute('dir', 'rtl');
+  } else {
+    html.setAttribute('lang', 'en');
+    html.setAttribute('dir', 'ltr');
+  }
+}
+
+function updateLanguageToggleButtons() {
+  const newLangAbbr = currentLanguage === 'ar' ? 'EN' : 'AR';
+  const desktopToggle = document.getElementById('language-toggle');
+  const mobileToggle = document.getElementById('mobile-language-toggle');
+  
+  if (desktopToggle) desktopToggle.textContent = newLangAbbr;
+  if (mobileToggle) mobileToggle.textContent = newLangAbbr;
+}
+
+document.addEventListener('DOMContentLoaded', initializeLanguage);

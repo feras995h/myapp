@@ -1,0 +1,133 @@
+import { getCurrentLanguage, t } from './translations.js';
+import { api } from './api.js';
+
+document.addEventListener('DOMContentLoaded', async function() {
+  const featuredContainer = document.getElementById('featured-article-container');
+  const newsGrid = document.getElementById('news-grid');
+  const loadMoreBtn = document.getElementById('load-more-news');
+  const filters = document.querySelectorAll('.news-filter');
+
+  let allNewsData = [];
+  let currentFilter = 'all';
+  let itemsToShow = 3;
+
+  async function initializeNews() {
+    try {
+      const newsResponse = await api.get('news.php');
+      const news = Array.isArray(newsResponse) ? newsResponse : [];
+      allNewsData = news.sort((a, b) => new Date(b.date) - new Date(a.date));
+      renderNews();
+    } catch (error) {
+      console.error("Failed to load news:", error);
+      if (newsGrid) newsGrid.innerHTML = `<p class="col-span-full text-center text-gray-400">${t('errorLoadingNews')}</p>`;
+    }
+  }
+
+  function renderNews() {
+    const lang = getCurrentLanguage();
+    
+    const featuredArticle = allNewsData.find(n => n.featured === '1') || allNewsData[0];
+    const gridNews = featuredArticle ? allNewsData.filter(n => n.id !== featuredArticle.id) : allNewsData;
+
+    if (featuredContainer) {
+      if (featuredArticle) {
+        featuredContainer.innerHTML = renderFeaturedArticle(featuredArticle, lang);
+      } else {
+        featuredContainer.innerHTML = '';
+      }
+    }
+
+    displayGridNews(gridNews);
+  }
+
+  function displayGridNews(newsSource) {
+    if (!newsGrid) return;
+    newsGrid.innerHTML = '';
+    const lang = getCurrentLanguage();
+
+    const filteredNews = currentFilter === 'all' 
+      ? newsSource 
+      : newsSource.filter(n => n.category === currentFilter);
+
+    const newsToDisplay = filteredNews.slice(0, itemsToShow);
+
+    if (newsToDisplay.length > 0) {
+      newsToDisplay.forEach(article => {
+        newsGrid.innerHTML += renderGridArticle(article, lang);
+      });
+    } else {
+      newsGrid.innerHTML = `<p class="col-span-full text-center text-gray-400">${t('noNewsFound')}</p>`;
+    }
+
+    if (loadMoreBtn) {
+      loadMoreBtn.style.display = itemsToShow >= filteredNews.length ? 'none' : 'inline-block';
+    }
+  }
+
+  function renderFeaturedArticle(article, lang) {
+    const title = lang === 'ar' ? article.title : article.titleEn;
+    const content = lang === 'ar' ? article.content : article.contentEn;
+    const category = t(article.category);
+    const imagePath = `api/${article.image}`;
+
+    return `
+      <div class="bg-gray-800 rounded-lg overflow-hidden shadow-2xl lg:grid lg:grid-cols-2 lg:gap-8 items-center">
+        <img src="${imagePath}" alt="${title}" class="w-full h-64 lg:h-full object-cover">
+        <div class="p-8">
+          <span class="text-sm font-semibold text-green-custom uppercase">${category}</span>
+          <h2 class="text-3xl font-bold text-white my-3">${title}</h2>
+          <p class="text-gray-300 mb-4 leading-relaxed">${content.substring(0, 200)}...</p>
+          <div class="flex justify-between items-center text-gray-400 text-sm">
+            <span>${new Date(article.date).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+            <a href="#" class="font-semibold text-teal-custom hover:text-teal-400">${t('readMore')} &rarr;</a>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderGridArticle(article, lang) {
+    const title = lang === 'ar' ? article.title : article.titleEn;
+    const content = lang === 'ar' ? article.content : article.contentEn;
+    const category = t(article.category);
+    const shortContent = content.substring(0, 100) + (content.length > 100 ? '...' : '');
+    const imagePath = `api/${article.image}`;
+
+    return `
+      <div class="bg-gray-800 rounded-lg overflow-hidden shadow-xl hover:transform hover:-translate-y-2 transition-all duration-300 flex flex-col news-card" data-category="${article.category}">
+        <img src="${imagePath}" alt="${title}" class="w-full h-48 object-cover">
+        <div class="p-6 flex flex-col flex-grow">
+          <div class="flex justify-between items-center text-sm mb-2">
+            <span class="font-semibold text-green-custom uppercase">${category}</span>
+            <span class="text-gray-400">${new Date(article.date).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US')}</span>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-3">${title}</h3>
+          <p class="text-gray-300 flex-grow">${shortContent}</p>
+          <a href="#" class="text-teal-custom hover:text-teal-400 font-semibold mt-4 self-start">${t('readMore')}</a>
+        </div>
+      </div>
+    `;
+  }
+
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', () => {
+      itemsToShow += 3;
+      renderNews();
+    });
+  }
+
+  filters.forEach(filter => {
+    filter.addEventListener('click', () => {
+      filters.forEach(f => f.classList.remove('active', 'bg-green-custom', 'text-white'));
+      filter.classList.add('active', 'bg-green-custom', 'text-white');
+      
+      currentFilter = filter.dataset.category;
+      itemsToShow = 3;
+      renderNews();
+    });
+  });
+
+  document.addEventListener('languageChanged', initializeNews);
+
+  initializeNews();
+});

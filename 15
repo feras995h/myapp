@@ -1,0 +1,87 @@
+import { getCurrentLanguage, t } from './translations.js';
+
+document.addEventListener('DOMContentLoaded', function() {
+  // FAQ functionality
+  const faqItems = document.querySelectorAll('.faq-item');
+  
+  faqItems.forEach(item => {
+    const question = item.querySelector('.faq-question');
+    const answer = item.querySelector('.faq-answer');
+    const icon = question.querySelector('svg');
+    
+    question.addEventListener('click', () => {
+      const isOpen = !answer.classList.contains('hidden');
+      
+      // Close all other FAQ items
+      faqItems.forEach(otherItem => {
+        const otherAnswer = otherItem.querySelector('.faq-answer');
+        const otherIcon = otherItem.querySelector('.faq-question svg');
+        otherAnswer.classList.add('hidden');
+        otherIcon.classList.remove('rotate-180');
+      });
+      
+      // Toggle current item
+      if (!isOpen) {
+        answer.classList.remove('hidden');
+        icon.classList.add('rotate-180');
+      }
+    });
+  });
+
+  // Contact form functionality
+  const contactForm = document.getElementById('contact-form');
+  if (contactForm) {
+    contactForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const formData = new FormData(contactForm);
+      const data = Object.fromEntries(formData.entries());
+      
+      // Here you would typically send the form data to a server
+      console.log('Contact form submitted:', data);
+      
+      // Show success message
+      const currentLang = getCurrentLanguage();
+      alert(currentLang === 'ar' 
+        ? 'شكراً لك! تم إرسال رسالتك بنجاح. سنتواصل معك قريباً.'
+        : 'Thank you! Your message has been sent successfully. We will contact you soon.'
+      );
+      
+      // Reset form
+      contactForm.reset();
+    });
+  }
+
+  // Contact info update based on site settings
+  function updateContactInfo() {
+    const siteSettings = JSON.parse(localStorage.getItem('siteSettings')) || {};
+    
+    if (siteSettings.contactInfo) {
+      const addressElement = document.querySelector('#contact-address span');
+      const emailElement = document.querySelector('#contact-email span');
+      const phoneElement = document.querySelector('#contact-phone span');
+      
+      if (addressElement && siteSettings.contactInfo.address) {
+        addressElement.textContent = siteSettings.contactInfo.address;
+      }
+      
+      if (emailElement && siteSettings.contactInfo.email) {
+        emailElement.textContent = siteSettings.contactInfo.email;
+      }
+      
+      if (phoneElement && siteSettings.contactInfo.phone) {
+        phoneElement.textContent = siteSettings.contactInfo.phone;
+      }
+    }
+  }
+
+  // Initial contact info update
+  updateContactInfo();
+
+  // Listen for site settings updates
+  window.addEventListener('storage', function(e) {
+    if (e.key === 'siteSettings') {
+      updateContactInfo();
+    }
+  });
+});

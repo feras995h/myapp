@@ -1,0 +1,21 @@
+<?php
+
+function handle_upload($file, $upload_dir) {
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        return false;
+    }
+
+    $tmp_name = $file["tmp_name"];
+    $name = basename($file["name"]);
+    $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+    
+    // Generate a unique filename
+    $unique_name = uniqid('', true) . '.' . $extension;
+    $destination = $upload_dir . $unique_name;
+
+    if (move_uploaded_file($tmp_name, $destination)) {
+        return $destination;
+    }
+
+    return false;
+}

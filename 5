@@ -1,0 +1,21 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./*.html",
+    "./js/**/*.js"
+  ],
+  theme: {
+    extend: {
+      colors: {
+        'green-custom': '#7CB342',
+        'green-light': '#8BC34A',
+        'green-dark': '#689F38',
+        'teal-custom': '#4DB6AC',
+      },
+      fontFamily: {
+        'arabic': ['Cairo', 'Amiri', 'sans-serif'],
+      }
+    },
+  },
+  plugins: [],
+}

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>لوحة الإدارة - جمعية المحيط الأخضر للحلول البيئية</title>
+
+    <meta name="description" content="لوحة إدارة جمعية المحيط الأخضر للحلول البيئية - إدارة المحتوى والمشاريع والإعدادات" />
+    <meta name="author" content="جمعية المحيط الأخضر" />
+    <meta name="robots" content="noindex, nofollow" />
+
+    <link rel="icon" type="image/png" sizes="16x16" href="https://i.ibb.co/HLfD5wgf/dualite-favicon.png" />
+  </head>
+  <body class="bg-gray-900 text-white font-arabic">
+    <div id="admin-app">
+      <!-- Login form will be shown if not authenticated -->
+      <!-- Admin panel will be shown if authenticated -->
+    </div>
+
+    <script type="module" src="/js/main.js"></script>
+    <script type="module" src="/js/admin.js"></script>
+  </body>
+</html>

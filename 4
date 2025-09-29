@@ -1,0 +1,209 @@
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Cairo', sans-serif;
+}
+
+.hero-bg {
+  background-image: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.4)), url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2071&q=80');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+.nav-item.active {
+  color: #7CB342;
+}
+
+.nav-item {
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.nav-item::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 2px;
+  bottom: -5px;
+  right: 50%;
+  background-color: #7CB342;
+  transition: all 0.3s ease;
+}
+
+html[dir="ltr"] .nav-item::after {
+  right: auto;
+  left: 50%;
+}
+
+.nav-item:hover::after, .nav-item.active::after {
+  width: 100%;
+  right: 0;
+}
+
+html[dir="ltr"] .nav-item:hover::after, html[dir="ltr"] .nav-item.active::after {
+  right: auto;
+  left: 0;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #7CB342 0%, #8BC34A 100%);
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(124, 179, 66, 0.3);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(124, 179, 66, 0.4);
+}
+
+.btn-secondary {
+  background: linear-gradient(135deg, #4DB6AC 0%, #26A69A 100%);
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(77, 182, 172, 0.3);
+}
+
+.btn-secondary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(77, 182, 172, 0.4);
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, #7CB342 0%, #4DB6AC 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.fade-in {
+  animation: fadeIn 1s ease-in-out forwards;
+  opacity: 0;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.slide-in {
+  animation: slideIn 1.2s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+html[dir="ltr"] .slide-in {
+  animation-name: slideInLtr;
+}
+
+@keyframes slideInLtr {
+  from {
+    opacity: 0;
+    transform: translateX(-50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.project-filter.active {
+  transform: scale(1.05);
+  box-shadow: 0 4px 15px rgba(124, 179, 66, 0.3);
+}
+
+.project-card {
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.project-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* Progress bar animation */
+@keyframes progressBar {
+  from {
+    width: 0%;
+  }
+  to {
+    width: var(--progress-width);
+  }
+}
+
+.progress-bar {
+  animation: progressBar 2s ease-out;
+}
+
+/* Project Detail Modal */
+#project-detail-modal .carousel-image {
+  height: 50vh;
+  object-fit: cover;
+}
+
+.share-btn {
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.share-btn:hover {
+  transform: scale(1.1);
+}
+
+/* Admin Panel Styles */
+.input-field {
+  @apply w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-green-custom focus:border-transparent text-white;
+}
+.btn-primary-admin {
+  @apply px-6 py-2 bg-green-custom text-white rounded-lg hover:bg-green-dark transition-colors duration-300;
+}
+.btn-secondary-admin {
+  @apply px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-500 transition-colors duration-300;
+}
+.btn-danger-admin {
+  @apply px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors duration-300;
+}
+
+/* Enhanced responsive design */
+@media (max-width: 768px) {
+  .hero-bg {
+    background-attachment: scroll;
+  }
+  
+  .project-card {
+    margin-bottom: 1rem;
+  }
+  
+  .project-filter {
+    font-size: 0.875rem;
+    padding: 0.5rem 1rem;
+  }
+}

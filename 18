@@ -1,0 +1,711 @@
+import { getCurrentLanguage, t } from './translations.js';
+import { api } from './api.js';
+
+export class AdminPanel {
+  constructor() {
+    this.isLoggedIn = sessionStorage.getItem('adminLoggedIn') === 'true';
+    this.currentSection = 'dashboard';
+  }
+
+  initialize(container) {
+    this.container = container;
+    this.checkLoginStatus();
+  }
+
+  async checkLoginStatus() {
+    try {
+      const status = await api.get('check_session.php');
+      if (status.loggedIn) {
+        this.isLoggedIn = true;
+        sessionStorage.setItem('adminLoggedIn', 'true');
+        this.showAdminPanel();
+      } else {
+        this.isLoggedIn = false;
+        sessionStorage.removeItem('adminLoggedIn');
+        this.showLoginForm();
+      }
+    } catch (error) {
+      this.isLoggedIn = false;
+      sessionStorage.removeItem('adminLoggedIn');
+      this.showLoginForm();
+    }
+  }
+
+  async login(username, password) {
+    try {
+      const result = await api.post('login.php', { username, password });
+      if (result.success) {
+        this.isLoggedIn = true;
+        sessionStorage.setItem('adminLoggedIn', 'true');
+        this.showAdminPanel();
+      } else {
+        alert(result.message || 'فشل تسجيل الدخول');
+      }
+    } catch (error) {
+      console.error('Login error:', error);
+      alert('حدث خطأ أثناء تسجيل الدخول');
+    }
+  }
+
+  async logout() {
+    await api.get('logout.php');
+    this.isLoggedIn = false;
+    sessionStorage.removeItem('adminLoggedIn');
+    this.showLoginForm();
+  }
+
+  showLoginForm() {
+    const currentLang = getCurrentLanguage();
+    const isRTL = currentLang === 'ar';
+    
+    this.container.innerHTML = `
+      <div class="min-h-screen flex items-center justify-center bg-gray-900" dir="${isRTL ? 'rtl' : 'ltr'}">
+        <div class="bg-gray-800 p-8 rounded-lg shadow-xl max-w-md w-full mx-4">
+          <div class="text-center mb-8">
+            <img src="https://i.ibb.co/WD1x2sN/goes-logo-white-text.png" alt="Logo" class="h-14 w-auto mx-auto mb-4">
+            <h2 class="text-2xl font-bold text-white mb-2">${t('adminTitle')}</h2>
+            <p class="text-gray-400">تسجيل الدخول للوحة الإدارة</p>
+          </div>
+          <form id="login-form" class="space-y-6">
+            <div><label class="block text-gray-300 text-sm font-bold mb-2">${t('username')}</label><input type="text" id="username" class="input-field" required></div>
+            <div><label class="block text-gray-300 text-sm font-bold mb-2">${t('password')}</label><input type="password" id="password" class="input-field" required></div>
+            <button type="submit" class="w-full bg-green-custom hover:bg-green-dark text-white font-bold py-3 px-4 rounded-lg transition-colors duration-300">${t('login')}</button>
+            <div class="text-center"><a href="index.html" class="text-gray-400 hover:text-white transition-colors duration-300 text-sm">← ${t('backToSite')}</a></div>
+          </form>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      this.login(username, password);
+    });
+  }
+
+  showAdminPanel() {
+    const currentLang = getCurrentLanguage();
+    const isRTL = currentLang === 'ar';
+    
+    this.container.innerHTML = `
+      <div class="min-h-screen bg-gray-900" dir="${isRTL ? 'rtl' : 'ltr'}">
+        <div class="flex">
+          <aside class="w-64 bg-gray-800 min-h-screen p-6 flex flex-col">
+            <div class="flex items-center mb-8">
+              <img src="https://i.ibb.co/WD1x2sN/goes-logo-white-text.png" alt="Logo" class="h-12 w-auto">
+            </div>
+            <nav class="space-y-2 flex-grow">
+              <a href="#" class="admin-nav-item active" data-section="dashboard">${t('dashboard')}</a>
+              <a href="#" class="admin-nav-item" data-section="projects">${t('manageProjects')}</a>
+              <a href="#" class="admin-nav-item" data-section="news">${t('manageNews')}</a>
+              <a href="#" class="admin-nav-item" data-section="partners">${t('managePartners')}</a>
+              <a href="#" class="admin-nav-item" data-section="users">${t('manageUsers')}</a>
+              <a href="#" class="admin-nav-item" data-section="settings">${t('manageSiteSettings')}</a>
+            </nav>
+            <div class="border-t border-gray-700 pt-4 space-y-2">
+              <a href="index.html" class="admin-nav-item secondary">${t('backToSite')}</a>
+              <button id="admin-logout" class="admin-nav-item danger w-full text-left">${t('logout')}</button>
+            </div>
+          </aside>
+          <main class="flex-1 p-8 overflow-y-auto"><div id="admin-content"></div></main>
+        </div>
+      </div>
+    `;
+    this.addAdminStyles();
+    this.bindEvents();
+    this.showSection('dashboard');
+  }
+
+  addAdminStyles() {
+    const style = document.createElement('style');
+    style.textContent = `
+      .admin-nav-item { display: block; padding: 0.75rem 1rem; border-radius: 0.5rem; transition: background-color 0.2s; }
+      .admin-nav-item:not(.active) { color: #D1D5DB; }
+      .admin-nav-item:not(.active):hover { background-color: #374151; color: white; }
+      .admin-nav-item.active { background-color: #7CB342; color: white; }
+      .admin-nav-item.secondary { color: #9CA3AF; }
+      .admin-nav-item.secondary:hover { background-color: #374151; color: white; }
+      .admin-nav-item.danger { color: #F87171; }
+      .admin-nav-item.danger:hover { background-color: #450a0a; color: #FECACA; }
+    `;
+    document.head.appendChild(style);
+  }
+
+  bindEvents() {
+    document.querySelectorAll('.admin-nav-item[data-section]').forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.preventDefault();
+        this.showSection(e.currentTarget.getAttribute('data-section'));
+      });
+    });
+    document.getElementById('admin-logout').addEventListener('click', () => this.logout());
+  }
+
+  async showSection(section) {
+    this.currentSection = section;
+    const content = document.getElementById('admin-content');
+    content.innerHTML = `<div class="text-center p-8">${t('loading')}...</div>`;
+    
+    document.querySelectorAll('.admin-nav-item[data-section]').forEach(nav => {
+      nav.classList.toggle('active', nav.dataset.section === section);
+    });
+
+    switch(section) {
+      case 'dashboard': content.innerHTML = await this.getDashboardHTML(); break;
+      case 'projects': content.innerHTML = await this.getProjectsHTML(); this.bindProjectsEvents(); break;
+      case 'news': content.innerHTML = await this.getNewsHTML(); this.bindNewsEvents(); break;
+      case 'partners': content.innerHTML = await this.getPartnersHTML(); this.bindPartnersEvents(); break;
+      case 'users': content.innerHTML = await this.getUsersHTML(); this.bindUsersEvents(); break;
+      case 'settings': content.innerHTML = await this.getSettingsHTML(); this.bindSettingsEvents(); break;
+    }
+  }
+
+  async getDashboardHTML() {
+    const projectsResponse = await api.get('projects.php');
+    const projects = Array.isArray(projectsResponse) ? projectsResponse : [];
+    
+    const stats = {
+      total: projects.length,
+      completed: projects.filter(p => p.status === 'completed').length,
+      inProgress: projects.filter(p => p.status === 'in-progress').length,
+      planned: projects.filter(p => p.status === 'planned').length,
+    };
+    return `
+      <h1 class="text-3xl font-bold text-white mb-8">${t('dashboard')}</h1>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-gray-800 p-6 rounded-lg"><h3 class="text-lg font-semibold text-gray-300 mb-2">${t('totalProjects')}</h3><p class="text-3xl font-bold text-green-custom">${stats.total}</p></div>
+        <div class="bg-gray-800 p-6 rounded-lg"><h3 class="text-lg font-semibold text-gray-300 mb-2">${t('completedProjects')}</h3><p class="text-3xl font-bold text-green-600">${stats.completed}</p></div>
+        <div class="bg-gray-800 p-6 rounded-lg"><h3 class="text-lg font-semibold text-gray-300 mb-2">${t('inProgressProjects')}</h3><p class="text-3xl font-bold text-blue-600">${stats.inProgress}</p></div>
+        <div class="bg-gray-800 p-6 rounded-lg"><h3 class="text-lg font-semibold text-gray-300 mb-2">${t('plannedProjects')}</h3><p class="text-3xl font-bold text-yellow-600">${stats.planned}</p></div>
+      </div>
+    `;
+  }
+  
+  async getProjectsHTML() {
+    const projectsResponse = await api.get('projects.php');
+    const projects = Array.isArray(projectsResponse) ? projectsResponse : [];
+    const currentLang = getCurrentLanguage();
+    return `
+      <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-white">${t('manageProjects')}</h1>
+        <button id="add-project-btn" class="btn-primary-admin">${t('addProject')}</button>
+      </div>
+      <div class="bg-gray-800 rounded-lg overflow-hidden"><div class="overflow-x-auto"><table class="w-full">
+        <thead class="bg-gray-700"><tr>
+          <th class="p-4 text-${currentLang === 'ar' ? 'right' : 'left'} text-gray-300 uppercase text-sm">${t('projectName')}</th>
+          <th class="p-4 text-${currentLang === 'ar' ? 'right' : 'left'} text-gray-300 uppercase text-sm">${t('projectStatus')}</th>
+          <th class="p-4 text-${currentLang === 'ar' ? 'right' : 'left'} text-gray-300 uppercase text-sm">${t('projectProgress')}</th>
+          <th class="p-4 text-${currentLang === 'ar' ? 'right' : 'left'} text-gray-300 uppercase text-sm">${t('actions')}</th>
+        </tr></thead>
+        <tbody class="divide-y divide-gray-700">
+          ${projects.map(p => `<tr>
+            <td class="p-4 text-white">${currentLang === 'ar' ? p.name : p.name_en}</td>
+            <td class="p-4"><span class="px-2 py-1 text-xs rounded-full ${this.getStatusColor(p.status)}">${t(p.status)}</span></td>
+            <td class="p-4"><div class="w-full bg-gray-600 rounded-full h-2.5"><div class="${this.getStatusColor(p.status)} h-2.5 rounded-full" style="width: ${p.progress}%"></div></div></td>
+            <td class="p-4 space-x-4 space-x-reverse">
+              <button class="edit-project text-blue-400 hover:text-blue-300" data-id="${p.id}">${t('edit')}</button>
+              <button class="delete-project text-red-400 hover:text-red-300" data-id="${p.id}">${t('delete')}</button>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div></div>
+    `;
+  }
+
+  bindProjectsEvents() {
+    document.getElementById('add-project-btn').addEventListener('click', () => this.showProjectModal());
+    document.querySelectorAll('.edit-project').forEach(btn => btn.addEventListener('click', async e => {
+      const id = e.target.dataset.id;
+      const project = await api.get('projects.php', { id });
+      this.showProjectModal(project);
+    }));
+    document.querySelectorAll('.delete-project').forEach(btn => btn.addEventListener('click', async e => {
+      if (confirm(t('confirmDelete'))) {
+        await api.delete('projects.php', { id: e.target.dataset.id });
+        this.showSection('projects');
+      }
+    }));
+  }
+
+  showProjectModal(project = null) {
+    const modalHTML = `
+      <div id="project-modal" class="fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4">
+        <div class="bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full p-8 max-h-[90vh] overflow-y-auto">
+          <h3 class="text-2xl font-bold text-white mb-6">${project ? t('editProject') : t('addProject')}</h3>
+          <form id="project-form" class="space-y-4">
+            <input type="hidden" id="project-id" value="${project ? project.id : ''}">
+            <div><label class="block text-gray-300 text-sm font-bold mb-2">اسم المشروع (عربي)</label><input type="text" id="project-name-ar" value="${project ? project.name : ''}" class="input-field" required></div>
+            <div><label class="block text-gray-300 text-sm font-bold mb-2">Project Name (English)</label><input type="text" id="project-name-en" value="${project ? project.name_en : ''}" class="input-field" required></div>
+            <div><label class="block text-gray-300 text-sm font-bold mb-2">الوصف (عربي)</label><textarea id="project-desc-ar" rows="4" class="input-field">${project ? project.description : ''}</textarea></div>
+            <div><label class="block text-gray-300 text-sm font-bold mb-2">Description (English)</label><textarea id="project-desc-en" rows="4" class="input-field">${project ? project.description_en : ''}</textarea></div>
+            <div class="grid grid-cols-2 gap-4">
+              <div><label class="block text-gray-300 text-sm font-bold mb-2">${t('projectStatus')}</label>
+                <select id="project-status" class="input-field">
+                  <option value="planned" ${project && project.status === 'planned' ? 'selected' : ''}>${t('planned')}</option>
+                  <option value="in-progress" ${project && project.status === 'in-progress' ? 'selected' : ''}>${t('inProgress')}</option>
+                  <option value="completed" ${project && project.status === 'completed' ? 'selected' : ''}>${t('completed')}</option>
+                </select>
+              </div>
+              <div><label class="block text-gray-300 text-sm font-bold mb-2">${t('projectProgress')} (<span id="progress-value">${project ? project.progress : 0}</span>%)</label><input type="range" id="project-progress" min="0" max="100" value="${project ? project.progress : 0}" class="w-full"></div>
+            </div>
+            <div><label class="block text-gray-300 text-sm font-bold mb-2">${t('uploadImages')}</label><input type="file" id="project-images" class="input-field" multiple accept="image/*"></div>
+            <div id="existing-images" class="flex flex-wrap gap-4 mt-2">
+              ${project && project.images ? JSON.parse(project.images).map(img => `
+                <div class="relative"><img src="api/${img}" class="h-24 w-24 object-cover rounded">
+                  <button type="button" data-image="${img}" class="delete-image absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs">&times;</button>
+                </div>
+              `).join('') : ''}
+            </div>
+            <div class="flex justify-end space-x-4 space-x-reverse pt-4">
+              <button type="button" id="cancel-project-modal" class="btn-secondary-admin">${t('cancel')}</button>
+              <button type="submit" class="btn-primary-admin">${t('save')}</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    document.getElementById('project-progress').addEventListener('input', e => {
+      document.getElementById('progress-value').textContent = e.target.value;
+    });
+
+    document.querySelectorAll('.delete-image').forEach(btn => {
+      btn.addEventListener('click', async e => {
+        if (confirm('هل أنت متأكد من حذف هذه الصورة؟')) {
+          const id = document.getElementById('project-id').value;
+          const image = e.target.dataset.image;
+          await api.delete('projects.php', { id, delete_image: image });
+          e.target.parentElement.remove();
+        }
+      });
+    });
+
+    document.getElementById('project-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const formData = new FormData();
+      formData.append('id', document.getElementById('project-id').value);
+      formData.append('name', document.getElementById('project-name-ar').value);
+      formData.append('name_en', document.getElementById('project-name-en').value);
+      formData.append('description', document.getElementById('project-desc-ar').value);
+      formData.append('description_en', document.getElementById('project-desc-en').value);
+      formData.append('status', document.getElementById('project-status').value);
+      formData.append('progress', document.getElementById('project-progress').value);
+      
+      const imageFiles = document.getElementById('project-images').files;
+      for (let i = 0; i < imageFiles.length; i++) {
+        formData.append('images[]', imageFiles[i]);
+      }
+      
+      await api.upload('projects.php', formData);
+      document.getElementById('project-modal').remove();
+      this.showSection('projects');
+    });
+
+    document.getElementById('cancel-project-modal').addEventListener('click', () => {
+      document.getElementById('project-modal').remove();
+    });
+  }
+
+  async getNewsHTML() {
+    const newsResponse = await api.get('news.php');
+    const news = Array.isArray(newsResponse) ? newsResponse : [];
+    const currentLang = getCurrentLanguage();
+    return `
+      <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-white">${t('manageNews')}</h1>
+        <button id="add-news-btn" class="btn-primary-admin">${t('addNews')}</button>
+      </div>
+      <div class="bg-gray-800 rounded-lg overflow-hidden"><div class="overflow-x-auto"><table class="w-full">
+        <thead class="bg-gray-700"><tr>
+          <th class="p-4 text-${currentLang === 'ar' ? 'right' : 'left'} text-gray-300 uppercase text-sm">${t('newsTitleLabel')}</th>
+          <th class="p-4 text-${currentLang === 'ar' ? 'right' : 'left'} text-gray-300 uppercase text-sm">${t('newsCategory')}</th>
+          <th class="p-4 text-${currentLang === 'ar' ? 'right' : 'left'} text-gray-300 uppercase text-sm">${t('newsDate')}</th>
+          <th class="p-4 text-${currentLang === 'ar' ? 'right' : 'left'} text-gray-300 uppercase text-sm">${t('actions')}</th>
+        </tr></thead>
+        <tbody class="divide-y divide-gray-700">
+          ${news.map(n => `<tr>
+            <td class="p-4 text-white">${currentLang === 'ar' ? n.title : n.title_en}</td>
+            <td class="p-4 text-white">${t(n.category)}</td>
+            <td class="p-4 text-white">${n.date}</td>
+            <td class="p-4 space-x-4 space-x-reverse">
+              <button class="edit-news text-blue-400 hover:text-blue-300" data-id="${n.id}">${t('edit')}</button>
+              <button class="delete-news text-red-400 hover:text-red-300" data-id="${n.id}">${t('delete')}</button>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div></div>
+    `;
+  }
+
+  bindNewsEvents() {
+    document.getElementById('add-news-btn').addEventListener('click', () => this.showNewsModal());
+    document.querySelectorAll('.edit-news').forEach(btn => btn.addEventListener('click', async e => {
+      const id = e.target.dataset.id;
+      const article = await api.get('news.php', { id });
+      this.showNewsModal(article);
+    }));
+    document.querySelectorAll('.delete-news').forEach(btn => btn.addEventListener('click', async e => {
+      if (confirm(t('confirmDelete'))) {
+        await api.delete('news.php', { id: e.target.dataset.id });
+        this.showSection('news');
+      }
+    }));
+  }
+
+  showNewsModal(article = null) {
+    const modalHTML = `
+      <div id="news-modal" class="fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4">
+        <div class="bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full p-8 max-h-[90vh] overflow-y-auto">
+          <h3 class="text-2xl font-bold text-white mb-6">${article ? t('editNews') : t('addNews')}</h3>
+          <form id="news-form" class="space-y-4">
+            <input type="hidden" id="news-id" value="${article ? article.id : ''}">
+            <div><label class="block text-gray-300 text-sm font-bold mb-2">العنوان (عربي)</label><input type="text" id="news-title-ar" value="${article ? article.title : ''}" class="input-field" required></div>
+            <div><label class="block text-gray-300 text-sm font-bold mb-2">Title (English)</label><input type="text" id="news-title-en" value="${article ? article.title_en : ''}" class="input-field" required></div>
+            <div><label class="block text-gray-300 text-sm font-bold mb-2">المحتوى (عربي)</label><textarea id="news-content-ar" rows="6" class="input-field">${article ? article.content : ''}</textarea></div>
+            <div><label class="block text-gray-300 text-sm font-bold mb-2">Content (English)</label><textarea id="news-content-en" rows="6" class="input-field">${article ? article.content_en : ''}</textarea></div>
+            <div class="grid grid-cols-2 gap-4">
+              <div><label class="block text-gray-300 text-sm font-bold mb-2">${t('newsCategory')}</label>
+                <select id="news-category" class="input-field">
+                  <option value="initiatives" ${article && article.category === 'initiatives' ? 'selected' : ''}>${t('initiatives')}</option>
+                  <option value="technology" ${article && article.category === 'technology' ? 'selected' : ''}>${t('technology')}</option>
+                  <option value="events" ${article && article.category === 'events' ? 'selected' : ''}>${t('events')}</option>
+                </select>
+              </div>
+              <div><label class="block text-gray-300 text-sm font-bold mb-2">${t('newsDate')}</label><input type="date" id="news-date" value="${article ? article.date : new Date().toISOString().split('T')[0]}" class="input-field"></div>
+            </div>
+            <div><label class="block text-gray-300 text-sm font-bold mb-2">صورة الخبر</label><input type="file" id="news-image" class="input-field" accept="image/*"></div>
+            <div class="flex items-center"><input type="checkbox" id="news-featured" class="h-4 w-4 text-green-custom bg-gray-700 border-gray-600 rounded" ${article && article.featured === '1' ? 'checked' : ''}><label for="news-featured" class="mr-2 text-gray-300">مقال مميز</label></div>
+            <div class="flex justify-end space-x-4 space-x-reverse pt-4">
+              <button type="button" id="cancel-news-modal" class="btn-secondary-admin">${t('cancel')}</button>
+              <button type="submit" class="btn-primary-admin">${t('save')}</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    document.getElementById('news-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const formData = new FormData();
+      formData.append('id', document.getElementById('news-id').value);
+      formData.append('title', document.getElementById('news-title-ar').value);
+      formData.append('title_en', document.getElementById('news-title-en').value);
+      formData.append('content', document.getElementById('news-content-ar').value);
+      formData.append('content_en', document.getElementById('news-content-en').value);
+      formData.append('category', document.getElementById('news-category').value);
+      formData.append('date', document.getElementById('news-date').value);
+      formData.append('featured', document.getElementById('news-featured').checked ? '1' : '0');
+      
+      const imageFile = document.getElementById('news-image').files[0];
+      if (imageFile) {
+        formData.append('image', imageFile);
+      }
+      
+      await api.upload('news.php', formData);
+      document.getElementById('news-modal').remove();
+      this.showSection('news');
+    });
+    document.getElementById('cancel-news-modal').addEventListener('click', () => document.getElementById('news-modal').remove());
+  }
+
+  async getSettingsHTML() {
+    const settings = await api.get('settings.php');
+    const socialLinks = settings.social_links ? JSON.parse(settings.social_links) : [];
+    return `
+      <h1 class="text-3xl font-bold text-white mb-8">${t('manageSiteSettings')}</h1>
+      <form id="settings-form" class="space-y-8">
+        <div class="bg-gray-800 p-6 rounded-lg">
+          <h2 class="text-xl font-bold text-green-custom mb-4">${t('siteInfo')}</h2>
+          <div class="space-y-4">
+            <div><label class="block text-gray-300 text-sm font-bold mb-2">${t('uploadLogo')}</label>
+              <input type="file" id="logo-upload" class="input-field" accept="image/*">
+              <img src="${settings.logo ? `api/${settings.logo}` : 'https://i.ibb.co/WD1x2sN/goes-logo-white-text.png'}" id="logo-preview" class="h-16 w-auto mt-4 bg-white p-1 rounded">
+            </div>
+          </div>
+        </div>
+        <div class="bg-gray-800 p-6 rounded-lg">
+          <h2 class="text-xl font-bold text-green-custom mb-4">${t('contactInfo')}</h2>
+          <div class="space-y-4">
+            <div><label class="block text-gray-300 text-sm font-bold mb-2">${t('address')}</label><input type="text" id="contact-address" value="${settings.address || ''}" class="input-field"></div>
+            <div><label class="block text-gray-300 text-sm font-bold mb-2">${t('email')}</label><input type="email" id="contact-email" value="${settings.email || ''}" class="input-field"></div>
+            <div><label class="block text-gray-300 text-sm font-bold mb-2">${t('phone')}</label><input type="tel" id="contact-phone" value="${settings.phone || ''}" class="input-field"></div>
+          </div>
+        </div>
+        <div class="bg-gray-800 p-6 rounded-lg">
+          <h2 class="text-xl font-bold text-green-custom mb-4">${t('manageSocialLinks')}</h2>
+          <div id="social-links-container" class="space-y-2">
+            ${socialLinks.map((link, index) => `
+              <div class="flex items-center gap-2 social-link-row">
+                <select class="input-field platform-select">
+                  <option value="twitter" ${link.platform === 'twitter' ? 'selected' : ''}>Twitter</option>
+                  <option value="facebook" ${link.platform === 'facebook' ? 'selected' : ''}>Facebook</option>
+                  <option value="instagram" ${link.platform === 'instagram' ? 'selected' : ''}>Instagram</option>
+                  <option value="linkedin" ${link.platform === 'linkedin' ? 'selected' : ''}>LinkedIn</option>
+                </select>
+                <input type="url" class="input-field flex-grow url-input" value="${link.url}" placeholder="https://...">
+                <button type="button" class="delete-social-link btn-danger-admin text-sm">&times;</button>
+              </div>
+            `).join('')}
+          </div>
+          <button type="button" id="add-social-link" class="btn-secondary-admin mt-4">${t('addLink')}</button>
+        </div>
+        <div class="text-right"><button type="submit" class="btn-primary-admin">${t('save')}</button></div>
+      </form>
+    `;
+  }
+
+  bindSettingsEvents() {
+    document.getElementById('logo-upload').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (file) {
+        document.getElementById('logo-preview').src = URL.createObjectURL(file);
+      }
+    });
+
+    const addSocialLink = () => {
+      const container = document.getElementById('social-links-container');
+      const newRow = document.createElement('div');
+      newRow.className = 'flex items-center gap-2 social-link-row';
+      newRow.innerHTML = `
+        <select class="input-field platform-select">
+          <option value="twitter">Twitter</option>
+          <option value="facebook">Facebook</option>
+          <option value="instagram">Instagram</option>
+          <option value="linkedin">LinkedIn</option>
+        </select>
+        <input type="url" class="input-field flex-grow url-input" placeholder="https://...">
+        <button type="button" class="delete-social-link btn-danger-admin text-sm">&times;</button>
+      `;
+      newRow.querySelector('.delete-social-link').addEventListener('click', () => newRow.remove());
+      container.appendChild(newRow);
+    };
+
+    document.getElementById('add-social-link').addEventListener('click', addSocialLink);
+    document.querySelectorAll('.delete-social-link').forEach(btn => {
+      btn.addEventListener('click', () => btn.closest('.social-link-row').remove());
+    });
+
+    document.getElementById('settings-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const formData = new FormData();
+      const logoFile = document.getElementById('logo-upload').files[0];
+      if (logoFile) {
+        formData.append('logo', logoFile);
+      }
+      formData.append('address', document.getElementById('contact-address').value);
+      formData.append('email', document.getElementById('contact-email').value);
+      formData.append('phone', document.getElementById('contact-phone').value);
+
+      const socialLinks = [];
+      document.querySelectorAll('.social-link-row').forEach(row => {
+        socialLinks.push({
+          platform: row.querySelector('.platform-select').value,
+          url: row.querySelector('.url-input').value,
+        });
+      });
+      formData.append('social_links', JSON.stringify(socialLinks));
+
+      await api.upload('settings.php', formData);
+      alert('تم حفظ الإعدادات بنجاح!');
+      this.showSection('settings');
+    });
+  }
+
+  getStatusColor(status) {
+    switch(status) {
+      case 'completed': return 'bg-green-600 text-white';
+      case 'in-progress': return 'bg-blue-600 text-white';
+      case 'planned': return 'bg-yellow-600 text-black';
+      default: return 'bg-gray-600 text-white';
+    }
+  }
+
+  async getPartnersHTML() {
+    const partnersResponse = await api.get('partners.php');
+    const partners = Array.isArray(partnersResponse) ? partnersResponse : [];
+    const currentLang = getCurrentLanguage();
+    return `
+      <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-white">${t('managePartners')}</h1>
+        <button id="add-partner-btn" class="btn-primary-admin">${t('addPartner')}</button>
+      </div>
+      <div class="bg-gray-800 rounded-lg overflow-hidden"><div class="overflow-x-auto"><table class="w-full">
+        <thead class="bg-gray-700"><tr>
+          <th class="p-4 text-${currentLang === 'ar' ? 'right' : 'left'} text-gray-300 uppercase text-sm">${t('partnerLogo')}</th>
+          <th class="p-4 text-${currentLang === 'ar' ? 'right' : 'left'} text-gray-300 uppercase text-sm">${t('partnerName')}</th>
+          <th class="p-4 text-${currentLang === 'ar' ? 'right' : 'left'} text-gray-300 uppercase text-sm">${t('actions')}</th>
+        </tr></thead>
+        <tbody class="divide-y divide-gray-700">
+          ${partners.map(p => `<tr>
+            <td class="p-4"><img src="api/${p.logo_url}" alt="${p.name}" class="h-10 w-auto bg-white p-1 rounded"></td>
+            <td class="p-4 text-white">${p.name}</td>
+            <td class="p-4 space-x-4 space-x-reverse">
+              <button class="edit-partner text-blue-400 hover:text-blue-300" data-id="${p.id}">${t('edit')}</button>
+              <button class="delete-partner text-red-400 hover:text-red-300" data-id="${p.id}">${t('delete')}</button>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div></div>
+    `;
+  }
+
+  bindPartnersEvents() {
+    document.getElementById('add-partner-btn').addEventListener('click', () => this.showPartnerModal());
+    document.querySelectorAll('.edit-partner').forEach(btn => btn.addEventListener('click', async e => {
+      const id = e.target.dataset.id;
+      const partners = await api.get('partners.php');
+      const partner = partners.find(p => p.id == id);
+      this.showPartnerModal(partner);
+    }));
+    document.querySelectorAll('.delete-partner').forEach(btn => btn.addEventListener('click', async e => {
+      if (confirm(t('confirmDelete'))) {
+        await api.delete('partners.php', { id: e.target.dataset.id });
+        this.showSection('partners');
+      }
+    }));
+  }
+
+  showPartnerModal(partner = null) {
+    const modalHTML = `
+      <div id="partner-modal" class="fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4">
+        <div class="bg-gray-800 rounded-lg shadow-xl max-w-md w-full p-8">
+          <h3 class="text-2xl font-bold text-white mb-6">${partner ? t('editPartner') : t('addPartner')}</h3>
+          <form id="partner-form" class="space-y-4">
+            <input type="hidden" id="partner-id" value="${partner ? partner.id : ''}">
+            <div><label class="block text-gray-300 text-sm font-bold mb-2">${t('partnerName')}</label><input type="text" id="partner-name" value="${partner ? partner.name : ''}" class="input-field" required></div>
+            <div><label class="block text-gray-300 text-sm font-bold mb-2">${t('partnerWebsite')}</label><input type="url" id="partner-website" value="${partner ? partner.website_url : ''}" class="input-field"></div>
+            <div><label class="block text-gray-300 text-sm font-bold mb-2">${t('partnerLogo')}</label>
+              <input type="file" id="partner-logo" class="input-field" accept="image/*" ${partner ? '' : 'required'}>
+              <img id="partner-logo-preview" src="${partner ? `api/${partner.logo_url}` : ''}" class="${partner ? 'h-20 w-auto mt-4 bg-white p-1 rounded' : 'hidden'}">
+            </div>
+            <div class="flex justify-end space-x-4 space-x-reverse pt-4">
+              <button type="button" id="cancel-partner-modal" class="btn-secondary-admin">${t('cancel')}</button>
+              <button type="submit" class="btn-primary-admin">${t('save')}</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    document.getElementById('partner-logo').addEventListener('change', (e) => {
+      const preview = document.getElementById('partner-logo-preview');
+      const file = e.target.files[0];
+      if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('partner-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const formData = new FormData();
+      formData.append('id', document.getElementById('partner-id').value);
+      formData.append('name', document.getElementById('partner-name').value);
+      formData.append('website_url', document.getElementById('partner-website').value);
+      const logoFile = document.getElementById('partner-logo').files[0];
+      if (logoFile) {
+        formData.append('logo', logoFile);
+      }
+      
+      await api.upload('partners.php', formData);
+      document.getElementById('partner-modal').remove();
+      this.showSection('partners');
+    });
+    document.getElementById('cancel-partner-modal').addEventListener('click', () => document.getElementById('partner-modal').remove());
+  }
+
+  async getUsersHTML() {
+    const usersResponse = await api.get('users.php');
+    const users = Array.isArray(usersResponse) ? usersResponse : [];
+    const currentLang = getCurrentLanguage();
+    return `
+      <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-white">${t('manageUsers')}</h1>
+        <button id="add-user-btn" class="btn-primary-admin">${t('addUser')}</button>
+      </div>
+      <div class="bg-gray-800 rounded-lg overflow-hidden"><div class="overflow-x-auto"><table class="w-full">
+        <thead class="bg-gray-700"><tr>
+          <th class="p-4 text-${currentLang === 'ar' ? 'right' : 'left'} text-gray-300 uppercase text-sm">${t('username')}</th>
+          <th class="p-4 text-${currentLang === 'ar' ? 'right' : 'left'} text-gray-300 uppercase text-sm">${t('role')}</th>
+          <th class="p-4 text-${currentLang === 'ar' ? 'right' : 'left'} text-gray-300 uppercase text-sm">${t('actions')}</th>
+        </tr></thead>
+        <tbody class="divide-y divide-gray-700">
+          ${users.map(u => `<tr>
+            <td class="p-4 text-white">${u.username}</td>
+            <td class="p-4 text-white">${u.role}</td>
+            <td class="p-4 space-x-4 space-x-reverse">
+              <button class="edit-user text-blue-400 hover:text-blue-300" data-id="${u.id}">${t('edit')}</button>
+              <button class="delete-user text-red-400 hover:text-red-300" data-id="${u.id}">${t('delete')}</button>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div></div>
+    `;
+  }
+
+  bindUsersEvents() {
+    document.getElementById('add-user-btn').addEventListener('click', () => this.showUserModal());
+    document.querySelectorAll('.edit-user').forEach(btn => btn.addEventListener('click', async e => {
+      const id = e.target.dataset.id;
+      const usersResponse = await api.get('users.php');
+      const users = Array.isArray(usersResponse) ? usersResponse : [];
+      const user = users.find(u => u.id == id);
+      this.showUserModal(user);
+    }));
+    document.querySelectorAll('.delete-user').forEach(btn => btn.addEventListener('click', async e => {
+      if (confirm(t('confirmDelete'))) {
+        await api.delete('users.php', { id: e.target.dataset.id });
+        this.showSection('users');
+      }
+    }));
+  }
+
+  showUserModal(user = null) {
+    const modalHTML = `
+      <div id="user-modal" class="fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4">
+        <div class="bg-gray-800 rounded-lg shadow-xl max-w-md w-full p-8">
+          <h3 class="text-2xl font-bold text-white mb-6">${user ? t('editUser') : t('addUser')}</h3>
+          <form id="user-form" class="space-y-4">
+            <input type="hidden" id="user-id" value="${user ? user.id : ''}">
+            <div><label class="block text-gray-300 text-sm font-bold mb-2">${t('username')}</label><input type="text" id="username" value="${user ? user.username : ''}" class="input-field" required></div>
+            <div><label class="block text-gray-300 text-sm font-bold mb-2">${t('password')}</label><input type="password" id="password" class="input-field" ${user ? '' : 'required'} placeholder="${user ? t('passwordPlaceholder') : ''}"></div>
+            <div><label class="block text-gray-300 text-sm font-bold mb-2">${t('role')}</label>
+              <select id="role" class="input-field">
+                <option value="admin" ${user && user.role === 'admin' ? 'selected' : ''}>Admin</option>
+                <option value="editor" ${user && user.role === 'editor' ? 'selected' : ''}>Editor</option>
+              </select>
+            </div>
+            <div class="flex justify-end space-x-4 space-x-reverse pt-4">
+              <button type="button" id="cancel-user-modal" class="btn-secondary-admin">${t('cancel')}</button>
+              <button type="submit" class="btn-primary-admin">${t('save')}</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    document.getElementById('user-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const id = document.getElementById('user-id').value;
+      const data = {
+        username: document.getElementById('username').value,
+        password: document.getElementById('password').value,
+        role: document.getElementById('role').value,
+      };
+      if (id) {
+        data.id = id;
+        await api.put('users.php', data);
+      } else {
+        await api.post('users.php', data);
+      }
+      document.getElementById('user-modal').remove();
+      this.showSection('users');
+    });
+    document.getElementById('cancel-user-modal').addEventListener('click', () => document.getElementById('user-modal').remove());
+  }
+}

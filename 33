@@ -1,0 +1,45 @@
+<?php
+require 'db.php';
+require 'session.php';
+
+header('Content-Type: application/json');
+$method = $_SERVER['REQUEST_METHOD'];
+
+if ($method == 'GET') {
+    $stmt = $pdo->query("SELECT * FROM settings");
+    $settings = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+    
+    // Decode JSON values
+    foreach ($settings as $key => $value) {
+        $decoded = json_decode($value, true);
+        if (json_last_error() === JSON_ERROR_NONE) {
+            $settings[$key] = $decoded;
+        }
+    }
+    echo json_encode($settings);
+    exit;
+}
+
+require_auth();
+
+if ($method == 'POST') {
+    $data = json_decode(file_get_contents('php://input'), true);
+    $pdo->beginTransaction();
+    try {
+        foreach ($data as $key => $value) {
+            $jsonValue = json_encode($value, JSON_UNESCAPED_UNICODE);
+            $stmt = $pdo->prepare("INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = ?");
+            $stmt->execute([$key, $jsonValue, $jsonValue]);
+        }
+        $pdo->commit();
+        echo json_encode(['success' => true]);
+    } catch (Exception $e) {
+        $pdo->rollBack();
+        http_response_code(500);
+        echo json_encode(['error' => 'Failed to save settings: ' . $e->getMessage()]);
+    }
+} else {
+    http_response_code(405);
+    echo json_encode(['error' => 'Method Not Allowed']);
+}
+?>

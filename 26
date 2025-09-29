@@ -1,0 +1,26 @@
+<?php
+require 'db.php';
+session_start();
+
+$data = json_decode(file_get_contents('php://input'), true);
+
+if (!isset($data['username']) || !isset($data['password'])) {
+    http_response_code(400);
+    echo json_encode(['success' => false, 'message' => 'Username and password are required.']);
+    exit;
+}
+
+$stmt = $pdo->prepare("SELECT * FROM users WHERE username = ?");
+$stmt->execute([$data['username']]);
+$user = $stmt->fetch();
+
+if ($user && password_verify($data['password'], $user['password'])) {
+    $_SESSION['user_id'] = $user['id'];
+    $_SESSION['username'] = $user['username'];
+    $_SESSION['user_role'] = $user['role'];
+    echo json_encode(['success' => true, 'message' => 'Login successful.']);
+} else {
+    http_response_code(401);
+    echo json_encode(['success' => false, 'message' => 'Invalid credentials.']);
+}
+?>

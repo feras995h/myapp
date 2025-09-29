@@ -1,0 +1,105 @@
+export class ImageUploader {
+  constructor() {
+    this.maxFileSize = 5 * 1024 * 1024; // 5MB
+    this.allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+  }
+
+  async uploadImage(file) {
+    return new Promise((resolve, reject) => {
+      // Validate file
+      if (!this.validateFile(file)) {
+        reject(new Error('Invalid file type or size'));
+        return;
+      }
+
+      const reader = new FileReader();
+      
+      reader.onload = (e) => {
+        const img = new Image();
+        
+        img.onload = () => {
+          // Resize image if needed
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          
+          // Calculate new dimensions (max 800px width/height)
+          const maxDimension = 800;
+          let { width, height } = img;
+          
+          if (width > height) {
+            if (width > maxDimension) {
+              height = (height * maxDimension) / width;
+              width = maxDimension;
+            }
+          } else {
+            if (height > maxDimension) {
+              width = (width * maxDimension) / height;
+              height = maxDimension;
+            }
+          }
+          
+          canvas.width = width;
+          canvas.height = height;
+          
+          // Draw and compress
+          ctx.drawImage(img, 0, 0, width, height);
+          
+          // Convert to base64 with compression
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          resolve(dataUrl);
+        };
+        
+        img.src = e.target.result;
+      };
+      
+      reader.onerror = () => reject(new Error('Failed to read file'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async uploadMultipleImages(files) {
+    const promises = Array.from(files).map(file => this.uploadImage(file));
+    return Promise.all(promises);
+  }
+
+  validateFile(file) {
+    // Check file type
+    if (!this.allowedTypes.includes(file.type)) {
+      alert('نوع الملف غير مدعوم. يرجى اختيار صورة من نوع JPG, PNG, GIF, أو WebP');
+      return false;
+    }
+
+    // Check file size
+    if (file.size > this.maxFileSize) {
+      alert('حجم الملف كبير جداً. الحد الأقصى 5 ميجابايت');
+      return false;
+    }
+
+    return true;
+  }
+
+  // Utility method to create image preview
+  createImagePreview(file, container) {
+    const reader = new FileReader();
+    
+    reader.onload = (e) => {
+      const preview = document.createElement('div');
+      preview.className = 'relative inline-block mr-2 mb-2';
+      preview.innerHTML = `
+        <img src="${e.target.result}" alt="Preview" class="w-20 h-20 object-cover rounded border">
+        <button type="button" class="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-700 remove-preview">
+          ×
+        </button>
+      `;
+      
+      // Add remove functionality
+      preview.querySelector('.remove-preview').addEventListener('click', () => {
+        preview.remove();
+      });
+      
+      container.appendChild(preview);
+    };
+    
+    reader.readAsDataURL(file);
+  }
+}

@@ -1,0 +1,130 @@
+import { api } from './api.js';
+import { getCurrentLanguage, t } from './translations.js';
+
+document.addEventListener('DOMContentLoaded', initHomepage);
+document.addEventListener('languageChanged', initHomepage);
+
+function initHomepage() {
+    if (document.getElementById('featured-projects-container')) {
+        loadFeaturedProjects();
+    }
+    if (document.getElementById('latest-news-container')) {
+        loadLatestNews();
+    }
+    if (document.getElementById('partners-container')) {
+        loadPartners();
+    }
+}
+
+async function loadFeaturedProjects() {
+    const container = document.getElementById('featured-projects-container');
+    if (!container) return;
+
+    try {
+        const projects = await api.get('projects.php', { limit: 3 });
+        container.innerHTML = '';
+        if (Array.isArray(projects) && projects.length > 0) {
+            projects.forEach(project => {
+                container.innerHTML += createProjectCard(project);
+            });
+        } else {
+            container.innerHTML = `<p class="col-span-full text-center text-gray-400">${t('noProjectsFound')}</p>`;
+        }
+    } catch (error) {
+        console.error('Failed to load featured projects:', error);
+        container.innerHTML = `<p class="col-span-full text-center text-red-400">Error loading projects.</p>`;
+    }
+}
+
+async function loadLatestNews() {
+    const container = document.getElementById('latest-news-container');
+    if (!container) return;
+
+    try {
+        const news = await api.get('news.php', { limit: 3 });
+        container.innerHTML = '';
+        if (Array.isArray(news) && news.length > 0) {
+            news.forEach(article => {
+                container.innerHTML += createNewsCard(article);
+            });
+        } else {
+            container.innerHTML = `<p class="col-span-full text-center text-gray-400">${t('noNewsFound')}</p>`;
+        }
+    } catch (error) {
+        console.error('Failed to load latest news:', error);
+        container.innerHTML = `<p class="col-span-full text-center text-red-400">${t('errorLoadingNews')}</p>`;
+    }
+}
+
+async function loadPartners() {
+    const container = document.getElementById('partners-container');
+    if (!container) return;
+
+    try {
+        const partners = await api.get('partners.php');
+        container.innerHTML = '';
+        if (Array.isArray(partners) && partners.length > 0) {
+            const partnerLogos = partners.map(partner => `
+                <a href="${partner.website_url || '#'}" target="_blank" rel="noopener noreferrer" class="mx-4">
+                    <img src="api/${partner.logo_url}" alt="${partner.name}" class="h-16 w-auto object-contain grayscale hover:grayscale-0 transition-all duration-300">
+                </a>
+            `).join('');
+            container.innerHTML = `<div class="flex flex-wrap items-center justify-center">${partnerLogos}</div>`;
+        } else {
+            container.innerHTML = `<p class="text-center text-gray-400">No partners to display yet.</p>`;
+        }
+    } catch (error) {
+        console.error('Failed to load partners:', error);
+        container.innerHTML = `<p class="text-center text-red-400">Error loading partners.</p>`;
+    }
+}
+
+function createProjectCard(project) {
+    const lang = getCurrentLanguage();
+    const name = lang === 'ar' ? project.name : project.nameEn;
+    const description = lang === 'ar' ? project.description : project.descriptionEn;
+    const images = JSON.parse(project.images || '[]');
+    const mainImage = images.length > 0 ? `api/${images[0]}` : 'https://img-wrapper.vercel.app/image?url=https://img-wrapper.vercel.app/image?url=https://placehold.co/400x300/1f2937/7ca342?text=Project';
+
+    return `
+      <a href="projects.html?project=${project.id}" class="project-card bg-gray-900 rounded-lg overflow-hidden shadow-xl block hover:transform hover:-translate-y-2 transition-all duration-300">
+        <div class="relative">
+          <img src="${mainImage}" alt="${name}" class="w-full h-56 object-cover">
+          <span class="absolute top-4 right-4 px-3 py-1 text-white text-sm rounded-full ${getStatusColor(project.status)}">${t(project.status)}</span>
+        </div>
+        <div class="p-6">
+          <h3 class="text-xl font-bold text-green-custom mb-2">${name}</h3>
+          <p class="text-gray-300 h-16 overflow-hidden">${description.substring(0, 100)}...</p>
+        </div>
+      </a>
+    `;
+}
+
+function createNewsCard(article) {
+    const lang = getCurrentLanguage();
+    const title = lang === 'ar' ? article.title : article.titleEn;
+    const imagePath = `api/${article.image}`;
+
+    return `
+        <a href="news.html#article-${article.id}" class="bg-gray-800 rounded-lg overflow-hidden shadow-xl hover:transform hover:-translate-y-2 transition-all duration-300 flex flex-col news-card">
+            <img src="${imagePath}" alt="${title}" class="w-full h-48 object-cover">
+            <div class="p-6 flex flex-col flex-grow">
+                <span class="font-semibold text-green-custom uppercase text-sm mb-2">${t(article.category)}</span>
+                <h3 class="text-xl font-bold text-white mb-3 flex-grow">${title}</h3>
+                <div class="flex justify-between items-center text-gray-400 text-sm">
+                    <span>${new Date(article.date).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US')}</span>
+                    <span class="font-semibold text-teal-custom hover:text-teal-400">${t('readMore')} &rarr;</span>
+                </div>
+            </div>
+        </a>
+    `;
+}
+
+function getStatusColor(status) {
+    switch (status) {
+        case 'completed': return 'bg-green-600';
+        case 'in-progress': return 'bg-blue-600';
+        case 'planned': return 'bg-yellow-600';
+        default: return 'bg-gray-600';
+    }
+}

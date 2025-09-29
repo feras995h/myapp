@@ -1,0 +1,96 @@
+<?php
+require_once 'db.php';
+require_once 'upload.php';
+
+header('Content-Type: application/json');
+
+$method = $_SERVER['REQUEST_METHOD'];
+
+switch ($method) {
+    case 'GET':
+        handle_get($conn);
+        break;
+    case 'POST':
+        handle_post($conn);
+        break;
+    case 'DELETE':
+        handle_delete($conn);
+        break;
+    default:
+        http_response_code(405);
+        echo json_encode(['message' => 'Method Not Allowed']);
+        break;
+}
+
+function handle_get($conn) {
+    $stmt = $conn->prepare("SELECT * FROM partners ORDER BY id DESC");
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $partners = $result->fetch_all(MYSQLI_ASSOC);
+    echo json_encode($partners);
+}
+
+function handle_post($conn) {
+    $id = $_POST['id'] ?? null;
+    $name = $_POST['name'];
+    $website_url = $_POST['website_url'];
+    $logo_url = null;
+
+    if (isset($_FILES['logo'])) {
+        $upload_dir = 'uploads/';
+        $logo_url = handle_upload($_FILES['logo'], $upload_dir);
+        if (!$logo_url) {
+            http_response_code(400);
+            echo json_encode(['message' => 'Failed to upload logo.']);
+            return;
+        }
+    }
+
+    if ($id) { // Update
+        if ($logo_url) {
+            $stmt = $conn->prepare("UPDATE partners SET name = ?, website_url = ?, logo_url = ? WHERE id = ?");
+            $stmt->bind_param("sssi", $name, $website_url, $logo_url, $id);
+        } else {
+            $stmt = $conn->prepare("UPDATE partners SET name = ?, website_url = ? WHERE id = ?");
+            $stmt->bind_param("ssi", $name, $website_url, $id);
+        }
+    } else { // Insert
+        $stmt = $conn->prepare("INSERT INTO partners (name, website_url, logo_url) VALUES (?, ?, ?)");
+        $stmt->bind_param("sss", $name, $website_url, $logo_url);
+    }
+
+    if ($stmt->execute()) {
+        echo json_encode(['success' => true, 'message' => 'Partner saved successfully.']);
+    } else {
+        http_response_code(500);
+        echo json_encode(['message' => 'Failed to save partner.']);
+    }
+}
+
+function handle_delete($conn) {
+    $data = json_decode(file_get_contents('php://input'), true);
+    $id = $data['id'];
+
+    // Optional: Delete the logo file from the server
+    $stmt = $conn->prepare("SELECT logo_url FROM partners WHERE id = ?");
+    $stmt->bind_param("i", $id);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    if ($row = $result->fetch_assoc()) {
+        if (file_exists($row['logo_url'])) {
+            unlink($row['logo_url']);
+        }
+    }
+
+    $stmt = $conn->prepare("DELETE FROM partners WHERE id = ?");
+    $stmt->bind_param("i", $id);
+    if ($stmt->execute()) {
+        echo json_encode(['success' => true, 'message' => 'Partner deleted successfully.']);
+    } else {
+        http_response_code(500);
+        echo json_encode(['message' => 'Failed to delete partner.']);
+    }
+}
+
+$conn->close();
+?>

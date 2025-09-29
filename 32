@@ -1,0 +1,40 @@
+<?php
+require 'db.php';
+require 'session.php';
+
+header('Content-Type: application/json');
+$method = $_SERVER['REQUEST_METHOD'];
+
+if ($method == 'GET') {
+    $stmt = $pdo->query("SELECT * FROM news ORDER BY date DESC");
+    echo json_encode($stmt->fetchAll());
+    exit;
+}
+
+require_auth();
+
+switch ($method) {
+    case 'POST':
+        $data = json_decode(file_get_contents('php://input'), true);
+        $stmt = $pdo->prepare("INSERT INTO news (title, titleEn, content, contentEn, date, category, categoryAr, categoryEn, image, featured) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        $stmt->execute([$data['title'], $data['titleEn'], $data['content'], $data['contentEn'], $data['date'], $data['category'], $data['categoryAr'], $data['categoryEn'], $data['image'], $data['featured']]);
+        echo json_encode(['success' => true, 'id' => $pdo->lastInsertId()]);
+        break;
+    case 'PUT':
+        $data = json_decode(file_get_contents('php://input'), true);
+        $stmt = $pdo->prepare("UPDATE news SET title=?, titleEn=?, content=?, contentEn=?, date=?, category=?, categoryAr=?, categoryEn=?, image=?, featured=? WHERE id=?");
+        $stmt->execute([$data['title'], $data['titleEn'], $data['content'], $data['contentEn'], $data['date'], $data['category'], $data['categoryAr'], $data['categoryEn'], $data['image'], $data['featured'], $data['id']]);
+        echo json_encode(['success' => true]);
+        break;
+    case 'DELETE':
+        $data = json_decode(file_get_contents('php://input'), true);
+        $stmt = $pdo->prepare("DELETE FROM news WHERE id = ?");
+        $stmt->execute([$data['id']]);
+        echo json_encode(['success' => true]);
+        break;
+    default:
+        http_response_code(405);
+        echo json_encode(['error' => 'Method Not Allowed']);
+        break;
+}
+?>
